@@ -103,6 +103,9 @@ async function harness(t, name, { reducedMotion = true, bootstrapResult, nativeA
     addEventListener(event, callback) { this.on(event, callback); }
     removeEventListener(event) { this.off(event); }
     emit(event) { this.handlers.get(event)?.(); }
+    enableDragging() { this.draggingEnabled = true; }
+    enableDoubleClickZoom() { this.doubleClickZoomEnabled = true; }
+    enablePinchToZoom() { this.pinchEnabled = true; }
     getZoom() { return this.zoom; }
     getCenter() { return this.center; }
     lngLatToContainer(position) { return { x: position[0] * 2, y: position[1] * 2 }; }
@@ -251,6 +254,15 @@ for (const name of ['amap', 'baidu']) {
   test(`${name}: only the selected official SDK loads and native coordinates are prepared before projection`, async (t) => {
     const h = await harness(t, name);
     assert.equal(h.scripts.length, 1);
+    if (name === 'baidu') {
+      assert.equal(h.maps[0].draggingEnabled, true);
+      assert.equal(h.maps[0].doubleClickZoomEnabled, true);
+      assert.equal(h.maps[0].pinchEnabled, true);
+    } else {
+      assert.equal(h.maps[0].options.dragEnable, true);
+      assert.equal(h.maps[0].options.doubleClickZoom, true);
+      assert.equal(h.maps[0].options.touchZoom, true);
+    }
     const sdkURL = new URL(h.scripts[0].src);
     assert.equal(sdkURL.origin, name === 'amap' ? 'https://webapi.amap.com' : 'https://api.map.baidu.com');
     assert.equal(sdkURL.searchParams.get('v'), name === 'amap' ? '2.0' : '4.0');

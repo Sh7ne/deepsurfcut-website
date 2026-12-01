@@ -9,7 +9,7 @@ const root = new URL('../', import.meta.url);
 const origin = 'https://deepsurf.app';
 const mapPath = '/RapidSurfingMap';
 // UTC date of this content update, independent of the venues' source-check dates.
-const pageModified = '2026-11-18';
+const pageModified = '2026-12-02';
 const editions = {
   china: {},
   europe: { center: [49, 12] },
@@ -39,7 +39,7 @@ export const venueLabels = {
     source: '资料来源', sources: '参考资料', updated: '资料更新', address: '场馆地址', opening: '开放安排', overview: '关于场馆',
     directions: '打开导航', amap: '高德地图', baidu: '百度地图', apple: 'Apple 地图', share: '分享场馆', copy: '复制链接', copyAddress: '复制地址', copied: '链接已复制', shareCopied: '场馆链接已复制',
     shareTitle: '一起去这里冲浪', shareError: '暂时无法分享，请复制浏览器地址。', viewMap: '在地图上查看', close: '关闭', kilometer: '公里',
-    filters: '筛选', filterCount: '{count} 项筛选', clear: '清除', details: '场馆详情', dataNotice: '开放安排并非实时营业状态，出发前请向场馆确认。',
+    filters: '筛选', filterCount: '{count} 项筛选', clear: '清除', details: '场馆详情', moreInfo: '更多信息', dataNotice: '开放安排并非实时营业状态，出发前请向场馆确认。',
     loadingError: '场馆资料加载失败，请刷新页面重试。', unknownStatus: '请提前确认场次', nearestNeedsLocation: '先开启定位，即可按距离排序。',
     listView: '列表', mapView: '地图', savedView: '收藏', noSources: '暂无可链接的公开来源。', copiedAddress: '地址已复制',
     listLabel: '场馆列表', mapLabel: 'Rapid Surf Map · 中国 Rapid Surfing 深水冲浪场馆地图', locate: '定位到我', fitMap: '显示全部场馆', zoomIn: '放大地图', zoomOut: '缩小地图',
@@ -85,7 +85,7 @@ function venueCard(venue, t, international) {
   return `
           <article class="venue-card" id="venue-${escape(venue.id)}" data-id="${escape(venue.id)}" aria-labelledby="title-${escape(venue.id)}">
             <div class="venue-card-main">
-              <a class="venue-open" href="${escape(venue.detailUrl)}" data-open="${escape(venue.id)}">
+              <a class="venue-open" href="${escape(venue.detailUrl)}" data-locate="${escape(venue.id)}" aria-label="${t.viewMap} · ${escape(venue.name)}">
                 <span class="venue-number" aria-hidden="true">${thumbnail ? `<img src="${escape(thumbnail)}" alt="" width="160" height="160" loading="lazy" decoding="async">` : icon('wave')}</span>
                 <span class="venue-copy">
                   <span class="venue-meta"><span class="venue-city">${escape(cities[venue.city] || venue.city)}</span><span class="venue-distance" hidden></span></span>
@@ -93,10 +93,11 @@ function venueCard(venue, t, international) {
                   <span class="venue-tags"><span class="badge ${venue.environment === 'outdoor' ? 'badge-outdoor' : 'badge-indoor'}">${escape(t[venue.environment] || venue.environment)}</span>${venue.seasonal ? `<span class="badge badge-seasonal">${t.seasonal}</span>` : ''}</span>
                   <span class="venue-summary" lang="${copyLang}">${escape(localized.summary)}</span>
                 </span>
-                ${icon('chevron', 'card-chevron')}
+                ${icon('pin', 'card-chevron')}
               </a>
               <button class="save-button icon-button enhance-only" type="button" data-save="${escape(venue.id)}" aria-label="${t.save} · ${escape(localized.name)}" aria-pressed="false">${icon('bookmark')}</button>
             </div>
+            <a class="venue-more-info enhance-only" href="${escape(venue.detailUrl)}" data-open="${escape(venue.id)}" aria-label="${t.moreInfo} · ${escape(venue.name)}">${t.moreInfo}${icon('arrow')}</a>
             <details class="static-details">
               <summary>${t.details}</summary>${venuePhoto(venue, t)}${venueContact(venue, t)}
               <p lang="${copyLang}">${escape(localized.description)}</p>
@@ -206,11 +207,9 @@ ${languageAlternates ? `  ${languageAlternates}\n` : ''}  <meta property="og:typ
   <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
   <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="/venues/map.css?v=20261114-seo-1">
-  <link rel="stylesheet" href="/assets/contact-email-20261118.css">
-  <script src="/assets/contact-email-20261118.js" defer></script>
+  <link rel="stylesheet" href="/venues/map.css?v=20261202-location-1">
   <script src="/assets/vendor/leaflet/leaflet.js" defer></script>
-  <script type="module" src="/venues/map.js?v=20261114-seo-1"></script>
+  <script type="module" src="/venues/map.js?v=20261202-location-1"></script>
   <script type="application/ld+json">${json(schemas)}</script>
 </head>
 <body data-lang="${language}">
@@ -219,6 +218,11 @@ ${languageAlternates ? `  ${languageAlternates}\n` : ''}  <meta property="og:typ
     <h1 class="sr-only">${t.mapLabel}</h1>
     <section class="map-stage enhance-only" aria-label="${t.mapLabel}">
       <div id="map" role="region" aria-label="${t.mapLabel}" tabindex="0"></div>
+      <aside id="selected-venue" class="selected-venue" aria-live="polite" hidden>
+        <div><strong id="selected-venue-name"></strong><span id="selected-venue-city"></span></div>
+        <a id="selected-venue-info" href="#">${t.moreInfo}${icon('arrow')}</a>
+        <button id="clear-selection" class="icon-button" type="button" aria-label="${t.close}">${icon('close')}</button>
+      </aside>
       <button id="about-open" class="icon-button map-about-control enhance-only" type="button" aria-label="${t.about}" aria-haspopup="dialog" aria-controls="about-dialog">${icon('info')}</button>
       <div id="map-message" class="map-message" role="status"><span>${t.mapLoading}</span><button id="map-retry" type="button" hidden>${t.retry}</button></div>
       <div class="map-controls">
@@ -340,7 +344,7 @@ export async function renderVenuePages({ check = false } = {}) {
       if (new URL(link).protocol !== 'https:') throw new Error(`Invalid venue details link: ${id}`);
     }
     if (entry.contact?.phone && !/^\+[0-9][0-9 ()-]+$/.test(entry.contact.phone)) throw new Error(`Invalid venue phone: ${id}`);
-    if (entry.contact?.email && !/^[a-z0-9._+-]+ \[at\] [a-z0-9-]+(?: \[dot\] [a-z0-9-]+)+$/i.test(entry.contact.email)) throw new Error(`Invalid obfuscated venue email: ${id}`);
+    if (entry.contact?.email && !/^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(entry.contact.email)) throw new Error(`Invalid venue email: ${id}`);
     if (entry.thumbnail) {
       if (!/^\/venues\/thumbnails\/[a-z0-9-]+\.webp$/.test(entry.thumbnail.url) || !entry.thumbnail.source) {
         throw new Error(`Invalid venue thumbnail: ${id}`);

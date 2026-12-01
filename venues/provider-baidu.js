@@ -234,6 +234,9 @@ export async function createBaiduProvider({ container, attributionContainer, bra
       enableWheelZoom: true, enableKeyboard: true, enableMapClick: false,
       enableRotate: false, enableRotateGestures: false, enableTilt: false, enableTiltGestures: false,
     });
+    map.enableDragging();
+    map.enableDoubleClickZoom();
+    map.enablePinchToZoom();
     startAttribution(current);
     const listen = (event, handler) => {
       const guarded = () => { if (!destroyed && current === generation) handler(); };

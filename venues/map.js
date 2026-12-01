@@ -1,7 +1,9 @@
-import { venuePhoto, venueContact } from './detail-extras.js';
-import { createOsmProvider } from './provider-osm.js';
-import { createAmapProvider } from './provider-amap.js';
-import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-credits-1';
+import { venuePhoto, venueContact } from './detail-extras.js?v=20261202-location-1';
+import { createOsmProvider } from './provider-osm.js?v=20261202-location-1';
+import { createAmapProvider } from './provider-amap.js?v=20261202-location-1';
+import { createBaiduProvider } from './provider-baidu.js?v=20261202-location-1';
+
+import { enableDoubleTapZoom } from './map-gestures.js';
 
 /* Progressive enhancement for the public venue directory. */
 (() => {
@@ -38,7 +40,7 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
   let stored = [];
   try { stored = JSON.parse(localStorage.getItem(savedKey) || '[]'); } catch { /* Private browsing can disable storage. */ }
   const state = { query: '', city: 'all', environment: 'all', seasonal: false, view: 'map', sort: 'recommended', saved: new Set(Array.isArray(stored) ? stored.filter((id) => byId.has(id)) : []), selected: null, user: null, results: venues };
-  let map, pendingMap, toastTimer, searchTimer, mapTimer, lastFocus;
+  let map, pendingMap, toastTimer, searchTimer, mapTimer, lastFocus, removeGestures;
   let providerRequest = 0, markerRequest = 0;
   let providerConfig = {};
   let providerName = 'osm';
@@ -96,10 +98,10 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     if (state.view === 'saved') filter(false);
     announce(t(wasSaved ? 'removedToast' : 'savedToast'));
   }
-  function setView(view) {
+  function setView(view, snap = view === 'map' ? mapSnap() : 'full') {
     state.view = view;
     document.body.dataset.view = view;
-    setSnap(view === 'map' ? mapSnap() : 'full');
+    setSnap(snap);
     document.querySelectorAll('.tab-bar [data-view]').forEach((button) => {
       if (button.dataset.view === view) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
     });
@@ -119,6 +121,7 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     else if (state.sort === 'nearest' && state.user) list.sort((a, b) => distance(a) - distance(b));
     state.results = list;
     const ids = new Set(list.map((v) => v.id));
+    if (state.selected && !ids.has(state.selected)) state.selected = null;
     cards.forEach((card, id) => { card.hidden = !ids.has(id); });
     list.forEach((v) => {
       const card = cards.get(v.id);
@@ -155,7 +158,9 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
       if (!credits.hidden && credits.getClientRects().length) top = Math.max(top, credits.getBoundingClientRect().bottom + 28);
     }
     const tabsTop = document.querySelector('.tab-bar').getBoundingClientRect().top;
-    const bottom = Math.min(sheet.getClientRects().length ? sheet.getBoundingClientRect().top : tabsTop, tabsTop) - 25;
+    const preview = $('selected-venue');
+    const bottom = Math.min(sheet.getClientRects().length ? sheet.getBoundingClientRect().top : tabsTop,
+      !preview.hidden && preview.getClientRects().length ? preview.getBoundingClientRect().top : tabsTop, tabsTop) - 25;
     // A full directory can cover the map. Defer its camera update until the
     // visitor returns to Map instead of fitting into an obscured rectangle.
     if (bottom - top < 44) return null;
@@ -190,7 +195,24 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     const bounds = [[v.position.lat, v.position.lng]];
     frameMap(bounds, { maxZoom: international && v.position.accuracy === 'approximate' ? 11 : 14 });
   }
+  function showLocation(id) {
+    const venue = byId.get(id);
+    if (!venue) return;
+    state.selected = id;
+    setView('map', 'low');
+    if (hasPosition(venue)) focusVenue(venue);
+    else announce(t('noPosition'));
+    $('map').focus({ preventScroll: true });
+  }
   async function drawMarkers() {
+    const selected = byId.get(state.selected);
+    $('selected-venue').hidden = !selected || !state.results.some(venue => venue.id === selected.id);
+    if (selected) {
+      $('selected-venue-name').textContent = selected.shortName || selected.name;
+      $('selected-venue-city').textContent = cityName(selected.city);
+      $('selected-venue-info').href = selected.detailUrl || `#venue-${selected.id}`;
+      $('selected-venue-info').dataset.info = selected.id;
+    }
     cards.forEach((card, id) => {
       if (id === state.selected) card.setAttribute('aria-current', 'location');
       else card.removeAttribute('aria-current');
@@ -219,7 +241,7 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
         html: cluster ? `<span>${group.venues.length}</span>` : icon('wave'), size: cluster ? 44 : 40,
         onActivate: () => {
           if (cluster) frameMap(group.venues.map((v) => [v.position.lat, v.position.lng]), { maxZoom: currentMap.getZoom() + 3 });
-          else openVenue(first.id);
+          else showLocation(first.id);
         },
       };
     });
@@ -245,6 +267,7 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     const request = ++providerRequest;
     ++frameRequest; ++markerRequest;
     clearTimeout(mapTimer);
+    removeGestures?.(); removeGestures = null;
     map?.destroy(); map = null;
     pendingMap?.destroy(); pendingMap = null;
     attribution.replaceChildren();
@@ -298,6 +321,7 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
       await candidate.prepare(venues.filter(hasPosition).map((v) => [v.position.lat, v.position.lng]));
       if (request !== providerRequest) { candidate.destroy(); return; }
       map = candidate;
+      removeGestures = enableDoubleTapZoom(container, candidate);
       if (pendingMap === candidate) pendingMap = null;
       map.resize();
       if (state.user) await map.setUserLocation([state.user.lat, state.user.lng]);
@@ -312,6 +336,7 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     } catch (error) {
       if (pendingMap === candidate) pendingMap = null;
       if (request !== providerRequest) { candidate?.destroy(); return; }
+      removeGestures?.(); removeGestures = null;
       candidate?.destroy(); map = null;
       $('map').setAttribute('aria-busy', 'false');
       onError(error);
@@ -392,12 +417,10 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     $('share-venue').onclick = () => share(v);
     $('show-on-map').onclick = () => {
       closeVenue({ preserveSelection: true, restoreFocus: false });
-      setView('map');
-      $('map').focus({ preventScroll: true });
-      focusVenue(v);
+      showLocation(v.id);
     };
   }
-  function closeVenue({ updateHistory = true, preserveSelection = false, restoreFocus = true } = {}) {
+  function closeVenue({ updateHistory = true, preserveSelection = true, restoreFocus = true } = {}) {
     if (updateHistory && location.hash.startsWith('#venue-')) {
       if (history.state?.deepsurfVenue === location.hash.slice(7)) {
         // Remove the entry created by opening the detail, so repeated open/close
@@ -454,9 +477,13 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
   document.addEventListener('click', (event) => {
     const saveButton = event.target.closest('[data-save]');
     if (saveButton) { event.preventDefault(); save(saveButton.dataset.save); return; }
-    const openButton = event.target.closest('[data-open]');
+    const locateButton = event.target.closest('[data-locate]');
+    if (locateButton && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault(); showLocation(locateButton.dataset.locate); return;
+    }
+    const openButton = event.target.closest('[data-open], [data-info]');
     if (openButton && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault(); openVenue(openButton.dataset.open);
+      event.preventDefault(); openVenue(openButton.dataset.open || openButton.dataset.info);
     }
     const city = event.target.closest('#city-filters [data-city]');
     if (city) { state.city = city.dataset.city; filter(); }
@@ -499,6 +526,11 @@ import { createBaiduProvider } from './provider-baidu.js?v=20261028-map-about-cr
     const opener = $('about-open'), handle = $('sheet-handle');
     (opener.getClientRects().length ? opener : handle.getClientRects().length ? handle : $('map')).focus({ preventScroll: true });
   });
+  $('clear-selection').onclick = () => {
+    state.selected = null;
+    drawMarkers();
+    $('map').focus({ preventScroll: true });
+  };
   $('detail-close').onclick = () => closeVenue();
   $('venue-detail').addEventListener('cancel', (event) => { event.preventDefault(); closeVenue(); });
   document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {

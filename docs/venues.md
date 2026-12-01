@@ -40,9 +40,14 @@ After reviewing a change:
    denied/unavailable geolocation, unavailable tiles, keyboard use, reduced motion,
    no-JavaScript content, and iPhone/desktop layouts before publication.
 
-`npm run test:venues-browser` also checks that ordinary clicks preserve the mobile
-panel position, selected venues remain visible above the panel after animation,
-and closing a detail returns keyboard focus to its map marker. Opening and closing
+The main venue card and map marker select a location. On phones, selection lowers
+the panel and frames the pin above the selected-venue preview. More info opens the
+details, and closing them returns focus to that action. Merchant emails use their
+original addresses and standard mailto links. Product contact pages retain their
+separate email protection.
+
+`npm run test:venues-browser` checks selection, unobstructed touch targets, native
+and fallback double-tap zoom, single-finger panning and pinch zoom. Opening and closing
 details must not accumulate empty browser-history entries. The location button
 centers the visitor's position even when the saved list is empty. Empty results
 and their reset button belong inside the scrollable list so they remain reachable

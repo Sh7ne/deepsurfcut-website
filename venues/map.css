@@ -148,3 +148,26 @@ dialog{color:var(--ink);border:1px solid white;background:var(--paper);border-ra
 .directory-guide-content h3{margin:16px 0 6px;font-size:14px;line-height:1.5}
 .directory-guide-content p+p{margin-top:10px}
 .directory-guide-content a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
+
+/* Keep map selection and venue information as separate, touch-sized actions. */
+.venue-more-info { align-items: center; gap: 6px; min-height: 44px; width: fit-content; padding: 8px 12px; margin: 6px 0 0 60px; border-radius: 10px; color: var(--accent-dark); font-size: 13px; font-weight: 600; }
+.venue-more-info:hover, .venue-more-info:focus-visible { background: #eaf3ff; }
+.venue-more-info svg { width: 16px; height: 16px; }
+.provider-canvas { touch-action: none; }
+.selected-venue { position: fixed; z-index: 460; left: 446px; bottom: 28px; display: flex; align-items: center; gap: 10px; width: min(420px, calc(100vw - 530px)); padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.selected-venue > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.selected-venue strong { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.selected-venue span { color: var(--muted); font-size: 12px; }
+.selected-venue > a { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 8px; border-radius: 10px; color: var(--accent-dark); background: #eaf3ff; font-size: 13px; white-space: nowrap; }
+.selected-venue > a svg { width: 16px; height: 16px; }
+body[data-view="list"] .selected-venue, body[data-view="saved"] .selected-venue { display: none; }
+@media (max-width: 767px) {
+  .selected-venue { left: 12px; right: 12px; width: auto; bottom: calc(164px + 66px + var(--safe-bottom) + 40px); }
+  .enhanced body[data-view="map"][data-sheet-snap="low"] .selected-venue:not([hidden]) ~ .map-about-control { top: calc(max(16px, env(safe-area-inset-top)) + 104px); bottom: auto; }
+  body:not([data-sheet-snap="low"]) .selected-venue { display: none; }
+  .enhanced .explore-sheet[data-snap="low"] .sheet-header h2,
+  .enhanced .explore-sheet[data-snap="low"] .language-nav { display: none; }
+}
+@media (max-width: 767px) and (max-height: 480px) {
+  .selected-venue { bottom: calc(66px + var(--safe-bottom) + 40px); }
+}

@@ -111,7 +111,7 @@ const readMapGuide = async (page) => {
 const mapPointIsVisible = (selector) => {
   const point = document.querySelector(selector)?.getBoundingClientRect();
   if (!point || point.width <= 0 || point.height <= 0 || point.top <= 1 || point.left < 0 || point.right > innerWidth || point.bottom >= innerHeight) return false;
-  return [...document.querySelectorAll('.map-controls, #explore-sheet, .tab-bar, #about-open, .map-attribution, #provider-attribution')].every((node) => {
+  return [...document.querySelectorAll('.map-controls, #explore-sheet, .tab-bar, #about-open, .map-attribution, #provider-attribution, #selected-venue')].every((node) => {
     const style = getComputedStyle(node), rect = node.getBoundingClientRect();
     if (style.display === 'none' || style.visibility === 'hidden' || !rect.width || !rect.height) return true;
     return point.right <= rect.left || point.left >= rect.right || point.bottom <= rect.top || point.top >= rect.bottom;
@@ -296,22 +296,30 @@ try {
       const size = await phone.locator(selector).first().boundingBox();
       assert.ok(size && size.width >= 44 && size.height >= 44, `${selector}: touch target is at least 44px`);
     }
-    await phone.locator('[data-open="back-to-sea"]').click();
+    await phone.locator('[data-locate="back-to-sea"]').click();
+    assert.equal(await phone.locator('#venue-detail').evaluate(node => node.open), false);
+    assert.equal(new URL(phone.url()).hash, '', 'location selection adds no detail/history entry');
+    await phone.waitForFunction(mapPointIsVisible, '[data-marker-venue="back-to-sea"].selected');
+    assert.ok(await phone.locator('#selected-venue').isVisible());
+    await phone.locator('#selected-venue-info').click();
     await phone.locator('#show-on-map').click();
     await phone.waitForURL((url) => url.hash === '');
     await phone.waitForFunction(mapPointIsVisible, '[data-marker-venue="back-to-sea"].selected');
     assert.equal(await phone.locator('#venue-back-to-sea').getAttribute('aria-current'), 'location');
-    assert.equal(await phone.locator('#explore-sheet').getAttribute('data-snap'), 'half');
+    assert.equal(await phone.locator('#explore-sheet').getAttribute('data-snap'), 'low');
 
     const pin = phone.locator('[data-marker-venue="back-to-sea"]');
     await pin.focus();
     await phone.keyboard.press('Enter');
+    assert.equal(await phone.locator('#venue-detail').evaluate(node => node.open), false, 'marker selection keeps the map visible');
+    await phone.locator('#selected-venue-info').click();
     await phone.locator('#venue-detail[open]').waitFor();
     await phone.keyboard.press('Escape');
     await phone.waitForURL((url) => url.hash === '');
-    assert.ok(await pin.evaluate((node) => node === document.activeElement), 'closing a marker detail restores focus to its replacement pin');
+    assert.ok(await phone.locator('#selected-venue-info').evaluate(node => node === document.activeElement), 'closing details returns focus to More info');
 
     await pin.press('Space');
+    await phone.locator('#selected-venue-info').click();
     await phone.locator('#venue-detail[open]').waitFor();
     await phone.goBack();
     await phone.locator('#venue-detail[open]').waitFor({ state: 'hidden' });
@@ -536,9 +544,10 @@ try {
       if (language === 'de') assert.match(await detail.textContent(), /Anfahrt|Offizielle Website/);
       assert.equal(await detail.locator('.venue-website').count(), 1);
       assert.equal(await detail.locator('a[href^="tel:"]').count(), 1);
-      assert.equal(await detail.locator('a[href^="mailto:"]').count(), 0);
-      assert.equal(await detail.locator('button[data-contact-email]').count(), 1);
-      assert.match(await detail.locator('button[data-contact-email]').textContent(), / \[at\] .* \[dot\] /);
+      assert.equal(await detail.locator('a[href^="mailto:"]').count(), 1);
+      assert.equal(await detail.locator('button[data-contact-email]').count(), 0);
+      const email = detail.locator('a[href^="mailto:"]');
+      assert.ok((await email.textContent()).includes((await email.getAttribute('href')).slice(7)));
       if (region === 'europe') assert.equal(await page.locator('.language-nav [aria-current]').getAttribute('lang'), language);
       await count(page, total);
       assert.equal(await page.locator('#venue-detail a[href^="https://www.google.com/maps/search/"]').count(), 1);
@@ -555,6 +564,80 @@ try {
     }
     await regional.close();
   }
+
+  const touch = await newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await touch.addInitScript(() => {
+    let leaflet;
+    Object.defineProperty(window, 'L', {
+      configurable: true,
+      get: () => leaflet,
+      set(value) {
+        leaflet = value;
+        const createMap = value.map;
+        value.map = (...args) => {
+          const map = createMap(...args);
+          window.testGestureMap = map;
+          return map;
+        };
+      },
+    });
+  });
+  const touchPage = await touch.newPage();
+  await ready(touchPage, mapPath + '?region=north-america');
+  await touchPage.locator('.tab-bar [data-view="list"]').tap();
+  await touchPage.locator('[data-locate="wai-kai"]').tap();
+  await touchPage.waitForFunction(mapPointIsVisible, '[data-marker-venue="wai-kai"].selected');
+  assert.equal(await touchPage.locator('#venue-detail').evaluate(node => node.open), false);
+  assert.ok(await touchPage.locator('#selected-venue-info').isVisible());
+  for (const selector of ['#selected-venue-info', '#clear-selection']) {
+    assert.ok(await touchPage.locator(selector).evaluate(node => {
+      const bounds = node.getBoundingClientRect();
+      const hit = document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      return bounds.height >= 44 && node.contains(hit);
+    }), selector + ' is an unobstructed touch target');
+  }
+  const zoom = () => touchPage.evaluate(() => window.testGestureMap.getZoom());
+  const tapTwice = async () => {
+    await touchPage.touchscreen.tap(60, 150);
+    await touchPage.waitForTimeout(90);
+    await touchPage.touchscreen.tap(60, 150);
+    await touchPage.waitForTimeout(750);
+  };
+  let before = await zoom();
+  await tapTwice();
+  assert.equal(await zoom(), before + 1, 'native touch double tap zooms once, without the fallback adding another level');
+  await touchPage.evaluate(() => window.testGestureMap.doubleClickZoom.disable());
+  before = await zoom();
+  await tapTwice();
+  assert.equal(await zoom(), before + 1, 'the fallback supports double tap when the SDK does not handle it');
+
+  const cdp = await touch.newCDPSession(touchPage);
+  const startCenter = await touchPage.evaluate(() => window.testGestureMap.getCenter());
+  before = await zoom();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 80, y: 190, id: 1 }] });
+  for (let step = 1; step <= 6; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 80 + step * 12, y: 190 + step * 5, id: 1 }] });
+    await touchPage.waitForTimeout(25);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touchPage.waitForTimeout(500);
+  assert.notDeepEqual(await touchPage.evaluate(() => window.testGestureMap.getCenter()), startCenter, 'one-finger drag pans the map');
+  assert.equal(await zoom(), before, 'dragging never becomes a double tap');
+
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 110, y: 180, id: 1 }, { x: 190, y: 180, id: 2 }] });
+  for (let step = 1; step <= 6; step++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 110 - step * 9, y: 180, id: 1 }, { x: 190 + step * 9, y: 180, id: 2 }] });
+    await touchPage.waitForTimeout(25);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touchPage.waitForTimeout(750);
+  assert.ok(await zoom() > before, 'two-finger pinch remains available');
+  await touchPage.screenshot({ path: '/private/tmp/deepsurf-map-location-mobile.png' });
+  await touchPage.locator('#selected-venue-info').tap();
+  await touchPage.locator('#venue-detail[open]').waitFor();
+  assert.equal(await touchPage.locator('#detail-content a[href^="mailto:"]').count(), 1);
+  await touch.close();
+  console.log('PASS location-first touch selection, separate More info, native/fallback double tap, one-finger pan and pinch zoom');
 
   const photoContext = await newContext({ viewport: { width: 390, height: 844 } });
   const photoPage = await photoContext.newPage();
@@ -604,11 +687,16 @@ try {
     await linksPage.locator('#venue-detail[open]').waitFor();
   }
   await ready(linksPage, `${mapPath}?region=china`);
+  const locationLink = linksPage.locator('[data-locate="back-to-sea"]');
+  await locationLink.focus(); await linksPage.keyboard.press('Enter');
+  assert.equal(await linksPage.locator('#venue-detail').evaluate(node => node.open), false);
+  await linksPage.waitForFunction(mapPointIsVisible, '[data-marker-venue="back-to-sea"].selected');
+  await linksPage.locator('.tab-bar [data-view="list"]').click();
   const cardLink = linksPage.locator('[data-open="back-to-sea"]');
   assert.equal(new URL(await cardLink.getAttribute('href'), linksPage.url()).pathname, '/zh/rapid-surf-map/venues/back-to-sea/');
   await cardLink.focus(); await linksPage.keyboard.press('Enter');
   await linksPage.locator('#venue-detail[open]').waitFor();
-  assert.equal(new URL(linksPage.url()).pathname, mapPath, 'ordinary card activation still opens the modal');
+  assert.equal(new URL(linksPage.url()).pathname, mapPath, 'the separate More info action opens the modal');
   await linksPage.keyboard.press('Escape');
   await linksPage.waitForURL((url) => !url.hash);
   const popupPromise = detailLinks.waitForEvent('page');
@@ -640,7 +728,7 @@ try {
     }
     const first = staticVenuePages[0];
     await detailPage.goto(new URL(`${mapPath}?region=china`, base).href, { waitUntil: 'domcontentloaded' });
-    await detailPage.locator(`[data-open="${first.id}"]`).focus(); await detailPage.keyboard.press('Enter');
+    await detailPage.locator(`[data-locate="${first.id}"]`).focus(); await detailPage.keyboard.press('Enter');
     await detailPage.waitForURL((url) => url.pathname === first.path);
     assert.ok(await detailPage.locator('main h1').isVisible());
     assert.deepEqual(providerRequests, [], 'static venue pages need neither SDK nor map bootstrap API');

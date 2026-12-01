@@ -163,7 +163,7 @@ export async function createAmapProvider({ container, key, serviceHost, reducedM
       viewMode: '2D', center: view.center || [113, 33], zoom: view.zoom ?? 5,
       zooms: [3, 18], resizeEnable: true, rotateEnable: false, pitchEnable: false,
       animateEnable: !reducedMotion, jogEnable: !reducedMotion,
-      keyboardEnable: true, mapStyle: 'amap://styles/whitesmoke',
+      keyboardEnable: true, dragEnable: true, doubleClickZoom: true, touchZoom: true, mapStyle: 'amap://styles/whitesmoke',
     });
     readyTimer = setTimeout(() => {
       if (!destroyed && generation === mapGeneration) report(failure('map-timeout', 'The AMap basemap could not finish loading.'));

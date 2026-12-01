@@ -26,7 +26,8 @@ test('every contact remains readable without JavaScript and loads the shared enh
   }
 });
 
-test('public HTML and assets contain no standard email, including entity-encoded addresses', async () => {
+test('public HTML and assets protect our own addresses, including entity-encoded addresses', async () => {
+  const ownedAddress = /(?:support@deepsurf\.app|shinenirvana@googlemail\.com)/i;
   const publicDirectories = new Set(['assets', 'privacy', 'support', 'terms', 'zh', 'de', 'deepfollow',
     'updates', 'surf-video-editing', 'portrait-follow', 'device-preview', 'venues', 'rapid-surf-map']);
   const inspect = async (directory = '') => {
@@ -36,15 +37,15 @@ test('public HTML and assets contain no standard email, including entity-encoded
         if (directory || publicDirectories.has(item.name)) await inspect(file + '/');
       } else if (/\.(?:html|js|css|json|txt)$/i.test(file) && (directory || /\.html$/.test(file))) {
         const text = await readFile(new URL(file, root), 'utf8');
-        assert.doesNotMatch(text, emailPattern, file);
+        assert.doesNotMatch(text, ownedAddress, file);
         if (file.endsWith('.html')) {
           const $ = load(text);
-          assert.doesNotMatch($.text(), emailPattern, `${file}: decoded text`);
+          assert.doesNotMatch($.text(), ownedAddress, `${file}: decoded text`);
           $('*').each((_, element) => {
             for (const value of Object.values(element.attribs || {})) {
               let decoded = value;
               try { decoded = decodeURIComponent(value); } catch { /* Non-URL attributes need no decoding. */ }
-              assert.doesNotMatch(decoded, emailPattern, `${file}: decoded attribute`);
+              assert.doesNotMatch(decoded, ownedAddress, `${file}: decoded attribute`);
             }
           });
         }
@@ -108,20 +109,10 @@ test('invalid labels remain plain readable text instead of creating broken butto
   }
 });
 
-test('contacts inserted later by the map keep their obfuscated label and open the right recipient', () => {
-  const label = 'hello [at] wave [dot] example';
-  const html = venueContact({ contact: { email: label } }, { email: 'E-Mail', visitDetails: 'Kontakt' });
-  const $ = load(html);
-  assert.equal($('a[href^="mailto:"]').length, 0);
-  assert.equal($('button[data-contact-email]').text(), label);
-  const navigations = [];
-  let click;
-  runInNewContext(source, {
-    document: { querySelectorAll: () => [], addEventListener: (_, handler) => { click = handler; } },
-    window: { location: { assign: (url) => navigations.push(url) } },
-  });
-  const button = { textContent: label, dataset: {} };
-  click({ target: { closest: () => button } });
-  assert.equal(navigations[0], 'mailto:' + ['hello', 'wave.example'].join(String.fromCharCode(64)));
-  assert.doesNotMatch(html, emailPattern);
+test('merchant contacts expose the original address as a standard one-click mailto link', () => {
+  const email = 'hello@wave.example';
+  const $ = load(venueContact({ contact: { email } }, { email: 'E-Mail', visitDetails: 'Kontakt' }));
+  assert.equal($('a[href="mailto:hello@wave.example"]').length, 1);
+  assert.equal($('bdi').text(), email);
+  assert.equal($('[data-contact-email]').length, 0);
 });
