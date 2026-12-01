@@ -111,7 +111,9 @@ test('invalid labels remain plain readable text instead of creating broken butto
 
 test('merchant contacts expose the original address as a standard one-click mailto link', () => {
   const email = 'hello@wave.example';
-  const $ = load(venueContact({ contact: { email } }, { email: 'E-Mail', visitDetails: 'Kontakt' }));
+  const html = venueContact({ contact: { email } }, { email: 'E-Mail', visitDetails: 'Kontakt' });
+  assert.match(html, /<!--email_off--><a href="mailto:[^"]+">.*<\/a><!--\/email_off-->/);
+  const $ = load(html);
   assert.equal($('a[href="mailto:hello@wave.example"]').length, 1);
   assert.equal($('bdi').text(), email);
   assert.equal($('[data-contact-email]').length, 0);

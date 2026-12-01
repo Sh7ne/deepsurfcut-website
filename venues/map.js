@@ -1,4 +1,4 @@
-import { venuePhoto, venueContact } from './detail-extras.js?v=20261202-location-1';
+import { venuePhoto, venueContact } from './detail-extras.js?v=20261202-merchant-email-1';
 import { createOsmProvider } from './provider-osm.js?v=20261202-location-1';
 import { createAmapProvider } from './provider-amap.js?v=20261202-location-1';
 import { createBaiduProvider } from './provider-baidu.js?v=20261202-location-1';

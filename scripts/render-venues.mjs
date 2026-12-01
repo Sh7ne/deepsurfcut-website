@@ -209,7 +209,7 @@ ${languageAlternates ? `  ${languageAlternates}\n` : ''}  <meta property="og:typ
   <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/venues/map.css?v=20261202-location-1">
   <script src="/assets/vendor/leaflet/leaflet.js" defer></script>
-  <script type="module" src="/venues/map.js?v=20261202-location-1"></script>
+  <script type="module" src="/venues/map.js?v=20261202-location-2"></script>
   <script type="application/ld+json">${json(schemas)}</script>
 </head>
 <body data-lang="${language}">
