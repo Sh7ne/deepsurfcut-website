@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/sync-app-store.yml'
       - 'scripts/sync-app-store.mjs'
+      - 'scripts/reviewed-functional-copy.mjs'
       - 'scripts/commit-release-sync.mjs'
       - 'scripts/verify-release-deployment.mjs'
       - 'scripts/check-updates-browser.mjs'

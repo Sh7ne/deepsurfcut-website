@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { parseStore, makeRelease, planSync, splitNotes, validateCopy, updateSitemap, storeURLs } from '../scripts/sync-app-store.mjs';
+import { isReviewedFunctionalLine } from '../scripts/reviewed-functional-copy.mjs';
 
 const now = new Date('2026-11-05T12:00:00Z');
 const old = { version: '1.4.0', releasedAt: '2026-10-27T00:13:19Z', title: { en: 'Existing', zh: '原有', de: 'Bisher' }, notes: [] };
@@ -87,6 +88,20 @@ test('only a newly public platform advances and existing curated copy is preserv
   assert.deepEqual(again.added, []);
   assert.deepEqual(again.data, result.data);
   assert.deepEqual(again.state, result.state);
+});
+
+test('reviewed functional wording never grants a blanket commercial exception', () => {
+  const contexts = [undefined, { version: '1.5.0', platform: 'macos' },
+    { version: '1.5.0', platform: 'ios' }, { version: '1.5.1', platform: 'macos' }];
+  for (const context of contexts) {
+    for (const text of ['Subscription costs $9', 'A free trial is available', 'Subscription pricing',
+      'A different subscription management feature.', '订阅试用', '其他订阅功能。', 'Abonnement für 9 EUR']) {
+      assert.throws(() => validateCopy(text, 'en', context), /commercial/);
+    }
+    assert.equal(isReviewedFunctionalLine('Unreviewed sentence.', 'en', context), false);
+  }
+  assert.equal(isReviewedFunctionalLine('Unreviewed sentence.', 'unknown', { version: '1.5.0', platform: 'macos' }), false);
+  validateCopy(texts.en, 'en', { version: '1.5.0', platform: 'macos' });
 });
 
 test('each platform keeps its own date and multiple missed public versions are sorted and unique', () => {

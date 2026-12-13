@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import { updatePages } from './render-updates.mjs';
+import { isReviewedFunctionalLine } from './reviewed-functional-copy.mjs';
 
 const root = new URL('../', import.meta.url);
 const exec = promisify(execFile);
@@ -72,13 +73,18 @@ const escapePattern = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const countryPatterns = countryNames.map(({ language, name }) => new RegExp(language === 'zh'
   ? escapePattern(name) : `(?<![\\p{L}])${escapePattern(name)}(?![\\p{L}])`, 'iu'));
 
-export function validateCopy(text, language) {
+export function validateCopy(text, language, context = {}) {
   assert.ok(typeof text === 'string' && text.length <= 12_000 && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text), 'invalid public text');
   const reject = (pattern, message) => { if (pattern.test(text)) throw new Error(message); };
   reject(/<\/?[a-z][^>]*>|https?:\/\/|mailto:|\/Users\/|(?:[a-z]:)?\\Users\\/i, 'public copy contains markup, links or private paths');
   reject(/\b(?:build[ -]?\d+|testflight|waiting for review|pending developer release|benchmark|github|commit|pull request|api key)\b|待审核|内部验收|构建号/i, 'internal or unapproved release text');
   reject(/\b(?:y[o]lo\w*|ultral[y]tics|osn[e]t|torchre[i]d|re[- ]?id)\b/i, 'restricted upstream branding');
-  reject(/[$€£¥￥]|\b(?:price|pricing|subscription|free trial|trial period|USD|EUR|RMB|discount|rating)\b|订阅|价格|试用|折扣|Abonnement|kostenlos.*testen/i, 'commercial claims require editorial review');
+  reject(/[$€£¥￥]|\b(?:price|pricing|free trial|trial period|USD|EUR|RMB|discount|rating)\b|价格|试用|折扣|kostenlos.*testen/i, 'commercial claims require editorial review');
+  for (const line of splitNotes(text)) {
+    if (/\bsubscription\b|订阅|Abonnement/i.test(line)) {
+      assert.ok(isReviewedFunctionalLine(line, language, context), 'commercial claims require editorial review');
+    }
+  }
   reject(/\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*[x×]\s*(?:faster|speed)|\b(?:guaranteed|always perfect)\b|百分之|保证.*准确/i, 'unapproved performance or guarantee claim');
   assert.ok(!countryPatterns.some((pattern) => pattern.test(text)), 'geographic reference requires editorial review');
   reject(/\b(?:in|at|near|from|bei|aus)\s+(?:Berlin|Munich|München|Tokyo|Beijing|Shanghai|London|Paris|Sydney|Vienna|Bangkok|Singapore|[A-Z][\p{L}]+\s+(?:Arena|Resort|Park|Club|Wave))\b|北京|上海|东京|慕尼黑|柏林|新加坡/iu, 'location or venue requires editorial review');
@@ -90,7 +96,7 @@ export function splitNotes(text) {
   return text.split(/\r?\n/).map((line) => line.trim().replace(/^(?:[•●▪*-]|\d+[.)])\s+/, '')).filter(Boolean);
 }
 
-export function makeRelease(version, histories) {
+export function makeRelease(version, histories, platform) {
   assert.match(version, versionPattern);
   const entries = Object.fromEntries(languages.map((language) => [language, histories[language].find((item) => item.version === version)]));
   assert.ok(languages.every((language) => entries[language]), `${version}: localized version not yet available`);
@@ -98,7 +104,7 @@ export function makeRelease(version, histories) {
   assert.match(releasedAt, timestampPattern);
   assert.ok(languages.every((language) => entries[language].releasedAt === releasedAt), `${version}: localized release dates differ`);
   const lines = Object.fromEntries(languages.map((language) => {
-    validateCopy(entries[language].text, language);
+    validateCopy(entries[language].text, language, { version, platform });
     return [language, splitNotes(entries[language].text)];
   }));
   assert.ok(languages.every((language) => lines[language].length === lines.en.length), `${version}: localized note structure differs; needs editorial review`);
@@ -129,13 +135,13 @@ export function planSync(data, historiesByPlatform, now = new Date(), previousSt
       }
       // Do not reconstruct history predating the website's maintained public history.
       if (item.releasedAt < historyStart) continue;
-      next.platforms[platform].push(makeRelease(item.version, histories));
+      next.platforms[platform].push(makeRelease(item.version, histories, platform));
       added.push({ platform, version: item.version });
       existing.add(item.version);
     }
     next.platforms[platform].sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
     const latest = histories.en[0];
-    makeRelease(latest.version, histories);
+    makeRelease(latest.version, histories, platform);
     state.platforms[platform] = {
       version: latest.version, releasedAt: latest.releasedAt,
       sourceHashes: Object.fromEntries(languages.map((language) => {
