@@ -92,7 +92,8 @@ test('only a newly public platform advances and existing curated copy is preserv
 
 test('reviewed functional wording never grants a blanket commercial exception', () => {
   const contexts = [undefined, { version: '1.5.0', platform: 'macos' },
-    { version: '1.5.0', platform: 'ios' }, { version: '1.5.1', platform: 'macos' }];
+    { version: '1.5.0', platform: 'ios' }, { version: '1.5.1', platform: 'macos' },
+    { version: '1.5.1', platform: 'ios' }, { version: '1.5.2', platform: 'macos' }];
   for (const context of contexts) {
     for (const text of ['Subscription costs $9', 'A free trial is available', 'Subscription pricing',
       'A different subscription management feature.', '订阅试用', '其他订阅功能。', 'Abonnement für 9 EUR']) {

@@ -5,6 +5,15 @@ Do not publish source, tests, private material, or local configuration into `dis
 
 ## App update history
 
+- Prepare English, Simplified Chinese and German together from the first draft of
+  every version, including incoming release-task handoffs and cumulative submission
+  notes. Translate and review German when only bilingual source copy is provided;
+  do not wait for a separate reminder. Preserve platform-specific facts.
+- Keep prerelease drafts private with empty release dates. The existing GitHub
+  workflow synchronizes each independently verified public platform release in all
+  three languages; do not create another local monitoring task. Website or store
+  localization must not imply a German app interface.
+
 - Maintain the same `/updates/`, `/zh/updates/` and `/de/updates/` pages for future app releases.
 - `content/releases.json` contains reviewed public copy only. Generate all three pages
   with `npm run updates:generate`; never edit generated pages directly.

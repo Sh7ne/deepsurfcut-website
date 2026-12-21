@@ -10,6 +10,13 @@ const reviewed = {
       de: 'a0158d76745574ca1a2604054dfb089c91d654887ab986fc97ba4673accbab26',
     },
   },
+  '1.5.1': {
+    macos: {
+      en: '5f8b128fcb8a6f095327aa4c74f118d1ae5bb676c0df689ee8c58d1d0f0f21b2',
+      zh: '918e0f37d4f52c68bfbc6f6a72c52d6c2a77c76e489700bfc01807abffbf1c40',
+      de: 'c9a477b551da4c29e4720a21bb8dbf266b081f3c0d0c6f07be625b5bd9031519',
+    },
+  },
 };
 
 export function isReviewedFunctionalLine(text, language, { version, platform } = {}) {
