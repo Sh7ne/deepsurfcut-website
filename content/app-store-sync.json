@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "platforms": {
     "ios": {
-      "version": "1.4.2",
-      "releasedAt": "2026-10-28T16:56:38Z",
+      "version": "1.5.1",
+      "releasedAt": "2026-12-21T21:58:07Z",
       "sourceHashes": {
-        "en": "ce93702361d2ee1c36810e0852c36be6aecfe2db275cc653e7c844086abc04b0",
-        "zh": "a9e024190d2daaf6ed3e58b551bc078908df6517c60171ca738dc04cb337fb55",
-        "de": "580379b405dae83922d8c594827908e4cb55255baa89bcc0578a4f384936efe5"
+        "en": "533dabb6030270ce9eb7266f93ee73688dc66121ea5d8084f0fdd58a5320bb28",
+        "zh": "08f3405b297db119702d138e3d9277bbf80a0768a6c2de20fd59f0fc047ecca3",
+        "de": "590a94821c3e193fc7fce3b5825fb712293136c84e4f9a03023130996baba4e4"
       }
     },
     "macos": {

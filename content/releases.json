@@ -1,7 +1,43 @@
 {
-  "updated": "2026-10-28",
+  "updated": "2026-12-22",
   "platforms": {
     "ios": [
+      {
+        "version": "1.5.1",
+        "releasedAt": "2026-12-21T21:58:07Z",
+        "title": {
+          "en": "Version 1.5.1",
+          "zh": "版本 1.5.1",
+          "de": "Version 1.5.1"
+        },
+        "notes": [
+          {
+            "en": "Add a surfer track from the More menu, or select multiple cards for the same surfer and tap Merge. On iPhone in portrait, you can reach the last track even with cards expanded. New tracks scroll into view automatically.",
+            "zh": "现在可以从“更多”菜单新建冲浪者轨道。选中同一人的多张卡片后，点“合并”即可整理到一起。iPhone 竖屏编辑时，即使卡片已展开，也能滚动到最后一条轨道，新建轨道会自动显示。",
+            "de": "Lege über „Mehr“ eine Surferspur an oder wähle mehrere Karten derselben Person aus, um sie zusammenzuführen. Auf dem iPhone erreichst du im Hochformat auch bei ausgeklappten Karten die letzte Spur. Neue Spuren werden automatisch eingeblendet."
+          },
+          {
+            "en": "Play at 1x, 2x or 3x, press and hold to speed up, drag to seek or tap to mute. On iPhone Duo, the preview, cards and timeline adapt as the display changes.",
+            "zh": "新版播放器支持 1、2、3 倍速、长按加速、拖动定位和静音。iPhone Duo 屏幕形态变化时，预览、卡片与时间轴会随之调整。",
+            "de": "Spiele Clips mit einfacher, doppelter oder dreifacher Geschwindigkeit ab. Halte zum Beschleunigen gedrückt, ziehe zum Spulen oder schalte den Ton aus. Auf dem iPhone Duo passen sich Vorschau, Karten und Zeitleiste dem Display an."
+          },
+          {
+            "en": "If an export didn’t save to Photos, try saving again, share the finished video or reconnect the original recording when needed. Clearer messages show when storage is low or only part of a batch was saved.",
+            "zh": "导出后没能保存到相册？现在可以重试保存、直接分享已生成的视频，或在需要时重新关联原视频。空间不足或仅部分保存成功时，提示也更清楚。",
+            "de": "Wurde ein Export nicht in „Fotos“ gesichert? Versuche es erneut, teile das fertige Video oder verknüpfe die Originalaufnahme bei Bedarf neu. Klarere Hinweise zeigen, wenn Speicherplatz fehlt oder nur ein Teil der Videos gesichert wurde."
+          },
+          {
+            "en": "Merging surfers better preserves other clips and selections. Card previews and large projects load more reliably. Analysis errors now include tips and support codes. We also fixed portrait follow exports for some MOV recordings.",
+            "zh": "合并冲浪者时，其他片段和选择状态能更好地保留。卡片预览和大型项目读取更稳定，分析失败时会提供处理建议和支持代码。修复了部分 MOV 录像无法完成竖屏跟拍导出的问题。",
+            "de": "Beim Zusammenführen von Surfern bleiben andere Clips und die Auswahl besser erhalten. Kartenvorschauen und große Projekte laden zuverlässiger. Bei Analysefehlern helfen Tipps und Supportcodes. Der Hochformat-Export mit Motivverfolgung funktioniert jetzt auch bei zuvor betroffenen MOV-Aufnahmen."
+          },
+          {
+            "en": "The editing guide has been updated. New seasonal surf scenes and New Year fireworks respect Reduce Motion.",
+            "zh": "更新了编辑指南，新增节日冲浪场景和新年烟花，动画会遵循系统的“减弱动态效果”设置。",
+            "de": "Die Anleitung zur Bearbeitung wurde aktualisiert. Neue saisonale Surfszenen und das Neujahrsfeuerwerk berücksichtigen „Bewegung reduzieren“."
+          }
+        ]
+      },
       {
         "version": "1.4.2",
         "releasedAt": "2026-10-28T16:56:38Z",
