@@ -11,12 +11,12 @@
       }
     },
     "macos": {
-      "version": "1.4.2",
-      "releasedAt": "2026-10-28T19:39:03Z",
+      "version": "1.5.1",
+      "releasedAt": "2026-12-22T20:55:40Z",
       "sourceHashes": {
-        "en": "4eae41df85632f1e122ccd2c9c85e59b94941a61685899b0353bb7ad9a601f0c",
-        "zh": "3378b2a752fa09871e4f62a7811dfc191239a42e34ccd013ced4c96cbb1c0a7e",
-        "de": "2cb6ee718d259363a2b484eedbbce808f1acd0366bc60ffe5f9e9dcb62683ded"
+        "en": "014ac9af48b3295674876d03e0a69d4403f0bdd5d4b51931e6ff00285eb539ca",
+        "zh": "8a2547037ec2b6e5e3a194cb7a2ad245d0f987f96e31d6165b727aec3ead99c6",
+        "de": "5fe3d080d68639600ae8b5d78657a641a5400e421e865326710c823e99ff11bb"
       }
     }
   }

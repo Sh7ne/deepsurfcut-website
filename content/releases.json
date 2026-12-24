@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "platforms": {
     "ios": [
       {
@@ -332,6 +332,37 @@
       }
     ],
     "macos": [
+      {
+        "version": "1.5.1",
+        "releasedAt": "2026-12-22T20:55:40Z",
+        "title": {
+          "en": "Version 1.5.1",
+          "zh": "版本 1.5.1",
+          "de": "Version 1.5.1"
+        },
+        "notes": [
+          {
+            "en": "The refreshed player and editor bring floating controls for 1x, 2x and 3x playback. Press and hold to speed up, drag to seek or click to mute. Opening a different video now resets playback correctly.",
+            "zh": "播放器和编辑界面焕新。通过浮层控件切换 1、2、3 倍速，长按加速、拖动定位或一键静音。打开其他视频时，播放状态会正确重置。",
+            "de": "Mit den neuen schwebenden Bedienelementen im Player und Editor spielst du Clips mit einfacher, doppelter oder dreifacher Geschwindigkeit ab. Halte zum Beschleunigen gedrückt, ziehe zum Spulen oder schalte den Ton aus. Beim Öffnen eines anderen Videos wird die Wiedergabe korrekt zurückgesetzt."
+          },
+          {
+            "en": "Merging surfers better preserves other clips and selections, and card previews are more reliable. You can also open a dedicated Subscription window from the app menu.",
+            "zh": "合并冲浪者时，其他片段和选择状态能更好地保留，卡片预览也更稳定。现在还可以从 App 菜单打开独立的“订阅”窗口。",
+            "de": "Beim Zusammenführen von Surfern bleiben andere Clips und die Auswahl besser erhalten. Kartenvorschauen sind zuverlässiger. Über das App-Menü öffnest du jetzt ein eigenes Abonnementfenster."
+          },
+          {
+            "en": "Large projects load more reliably. Analysis errors now include tips and support codes. We also fixed portrait follow exports for some MOV recordings.",
+            "zh": "改善了大型项目的读取体验。分析失败时会提供处理建议和支持代码。修复了部分 MOV 录像无法完成竖屏跟拍导出的问题。",
+            "de": "Große Projekte laden zuverlässiger. Bei Analysefehlern helfen Tipps und Supportcodes. Der Hochformat-Export mit Motivverfolgung funktioniert jetzt auch bei zuvor betroffenen MOV-Aufnahmen."
+          },
+          {
+            "en": "The editing guide has been updated. New seasonal surf scenes and New Year fireworks respect Reduce Motion.",
+            "zh": "更新了编辑指南，新增节日冲浪场景和新年烟花，动画会遵循系统的“减弱动态效果”设置。",
+            "de": "Die Anleitung zur Bearbeitung wurde aktualisiert. Neue saisonale Surfszenen und das Neujahrsfeuerwerk berücksichtigen „Bewegung reduzieren“."
+          }
+        ]
+      },
       {
         "version": "1.4.2",
         "releasedAt": "2026-10-28T19:39:03Z",
