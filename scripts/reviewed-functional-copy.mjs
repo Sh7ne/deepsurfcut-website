@@ -14,7 +14,7 @@ const reviewed = {
     macos: {
       en: '5f8b128fcb8a6f095327aa4c74f118d1ae5bb676c0df689ee8c58d1d0f0f21b2',
       zh: '918e0f37d4f52c68bfbc6f6a72c52d6c2a77c76e489700bfc01807abffbf1c40',
-      de: 'c9a477b551da4c29e4720a21bb8dbf266b081f3c0d0c6f07be625b5bd9031519',
+      de: '4680119239de4b86b0d3cf7ea7cb19a3aabf6ca4034e3ce10553d5b3adb8ece2',
     },
   },
 };

@@ -90,6 +90,17 @@ test('only a newly public platform advances and existing curated copy is preserv
   assert.deepEqual(again.state, result.state);
 });
 
+test('the published German subscription window note is approved only for macOS 1.5.1', () => {
+  const context = { platform: 'macos', version: '1.5.1' };
+  const line = 'Beim Zusammenführen von Surfern bleiben andere Clips und die Auswahl besser erhalten. Kartenvorschauen sind zuverlässiger. Über das App-Menü öffnest du jetzt ein eigenes Abonnementfenster.';
+  validateCopy(line, 'de', context);
+  assert.throws(() => validateCopy(line, 'en', context), /commercial/);
+  assert.throws(() => validateCopy(line, 'de', { ...context, platform: 'ios' }), /commercial/);
+  assert.throws(() => validateCopy(line, 'de', { ...context, version: '1.5.2' }), /commercial/);
+  assert.throws(() => validateCopy(line + ' Mehr dazu.', 'de', context), /commercial/);
+  assert.throws(() => validateCopy(line + '\nNeues Abonnement.', 'de', context), /macos 1\.5\.1 de.*commercial.*note 2/);
+});
+
 test('reviewed functional wording never grants a blanket commercial exception', () => {
   const contexts = [undefined, { version: '1.5.0', platform: 'macos' },
     { version: '1.5.0', platform: 'ios' }, { version: '1.5.1', platform: 'macos' },

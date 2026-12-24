@@ -79,10 +79,12 @@ export function validateCopy(text, language, context = {}) {
   reject(/<\/?[a-z][^>]*>|https?:\/\/|mailto:|\/Users\/|(?:[a-z]:)?\\Users\\/i, 'public copy contains markup, links or private paths');
   reject(/\b(?:build[ -]?\d+|testflight|waiting for review|pending developer release|benchmark|github|commit|pull request|api key)\b|待审核|内部验收|构建号/i, 'internal or unapproved release text');
   reject(/\b(?:y[o]lo\w*|ultral[y]tics|osn[e]t|torchre[i]d|re[- ]?id)\b/i, 'restricted upstream branding');
-  reject(/[$€£¥￥]|\b(?:price|pricing|free trial|trial period|USD|EUR|RMB|discount|rating)\b|价格|试用|折扣|kostenlos.*testen/i, 'commercial claims require editorial review');
-  for (const line of splitNotes(text)) {
+  const source = [context.platform, context.version, language].filter(Boolean).join(' ');
+  const commercialReview = `${source}: commercial claims require editorial review`;
+  reject(/[$€£¥￥]|\b(?:price|pricing|free trial|trial period|USD|EUR|RMB|discount|rating)\b|价格|试用|折扣|kostenlos.*testen/i, commercialReview);
+  for (const [index, line] of splitNotes(text).entries()) {
     if (/\bsubscription\b|订阅|Abonnement/i.test(line)) {
-      assert.ok(isReviewedFunctionalLine(line, language, context), 'commercial claims require editorial review');
+      assert.ok(isReviewedFunctionalLine(line, language, context), `${commercialReview} (note ${index + 1})`);
     }
   }
   reject(/\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*[x×]\s*(?:faster|speed)|\b(?:guaranteed|always perfect)\b|百分之|保证.*准确/i, 'unapproved performance or guarantee claim');
