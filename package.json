@@ -15,6 +15,7 @@
     "updates:sync": "node scripts/sync-app-store.mjs",
     "updates:preflight": "node scripts/check-release-handoff.mjs",
     "test:updates-browser": "node scripts/check-updates-browser.mjs",
+    "test:ui-media-browser": "node scripts/check-ui-media-browser.mjs",
     "test:seo": "node --test tests/seo.test.mjs",
     "test:runtime": "node --test tests/runtime.test.mjs",
     "test:venues-browser": "node scripts/check-venues-browser.mjs",

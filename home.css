@@ -260,7 +260,7 @@ html[lang="zh-CN"] h2 { line-height: 1.24; }
 .workspace-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); }
 .workspace-tabs button { min-height: 40px; border-bottom: 2px solid transparent; color: var(--muted); }
 .workspace-tabs button[aria-selected="true"] { border-color: #151719; color: #151719; }
-.workspace-panels { aspect-ratio: 2304 / 1445; }
+.workspace-panels { aspect-ratio: 2304 / 1489; }
 .mac-stage { width: 100%; height: 100%; background: #202427; border: 1px solid #dce1e4; border-radius: 7px; overflow: hidden; box-shadow: 0 16px 38px #10182012; }
 .mac-stage img { width: 100%; height: 100%; object-fit: contain; }
 .platform-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 45px; margin-top: 37px; }

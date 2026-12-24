@@ -3,6 +3,16 @@
 Preserve the English, Chinese and German static website and its existing Cloudflare Pages deployment.
 Do not publish source, tests, private material, or local configuration into `dist/`.
 
+## App UI media
+
+- When a public release changes visible UI, review the homepage, tutorials and
+  social previews together. Use authentic captures of publicly available features,
+  version asset URLs, and update dimensions and alternative text to match.
+- Use Chinese app captures on Chinese pages and English captures on English and
+  German pages. Do not fabricate a German app interface or paint controls into UI.
+- Preserve the approved Space Black iPhone Air bezel. Keep capture evidence private
+  and never use an unverified prerelease interface as the current public product.
+
 ## App update history
 
 - Prepare English, Simplified Chinese and German together from the first draft of

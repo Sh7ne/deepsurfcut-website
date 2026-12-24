@@ -7,6 +7,7 @@ import { load } from 'cheerio';
 const root = new URL('../', import.meta.url);
 const origin = 'https://deepsurf.app';
 
+
 test('footer navigation centers its controls without leaking layout into language menus', async () => {
   const css = await readFile(new URL('home.css', root), 'utf8');
   assert.match(css, /\.site-footer\s*>\s*nav\s*\{[^}]*align-items:\s*center/);
@@ -72,6 +73,43 @@ const venueAlternativesFor = (page) => page.region === 'europe' ? {
   de: `${origin}/de/rapid-surf-map/venues/${page.venue.id}/`,
   'x-default': `${origin}/rapid-surf-map/venues/${page.venue.id}/`,
 } : {};
+
+test('current app UI media is localized consistently across home, guides and social cards', async () => {
+  const obsolete = /iphone-(?:overview|export|success)-20260912|mac-timeline\.webp|mac-export-20260912|social-preview-20260917/;
+  for (const page of documents) {
+    assert.doesNotMatch(page.html, obsolete, page.file);
+    const locale = page.language === 'zh-Hans' ? 'zh' : 'en';
+    assert.equal(page.$('meta[property="og:image"]').attr('content'), `${origin}/assets/social-preview-${locale}-20261224.jpg`, page.file);
+    if (page.group === '') {
+      for (const [panel, name] of [['review', 'overview'], ['export', 'export'], ['saved', 'saved']]) {
+        const img = page.$(`#editor-${panel} img.phone-screen`);
+        assert.equal(img.attr('src'), `/assets/iphone-${name}-${locale}-20261224.webp`, page.file);
+        assert.equal(img.attr('width'), '960');
+        assert.equal(img.attr('height'), '2086');
+        assert.match(img.attr('alt'), /1\.5\.1/);
+      }
+      for (const name of ['timeline', 'export']) {
+        const img = page.$(`#mac-${name} img`);
+        assert.equal(img.attr('src'), `/assets/mac-${name}-${locale}-20261224.webp`, page.file);
+        assert.equal(img.attr('width'), '2304');
+        assert.equal(img.attr('height'), '1489');
+      }
+    }
+    if (['surf-video-editing/', 'portrait-follow/'].includes(page.group)) {
+      assert.equal(page.$(`img[src="/assets/mac-timeline-${locale}-20261224.webp"]`).length, 1, page.file);
+    }
+  }
+  for (const locale of ['en', 'zh']) {
+    for (const name of ['iphone-overview', 'iphone-export', 'iphone-saved', 'mac-timeline', 'mac-export']) {
+      const bytes = await readFile(new URL(`assets/${name}-${locale}-20261224.webp`, root));
+      assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
+      assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+      assert.ok(bytes.length < 400_000, `${name}: optimized web asset`);
+    }
+  }
+  const releases = JSON.parse(await readFile(new URL('content/releases.json', root), 'utf8'));
+  for (const platform of ['ios', 'macos']) assert.ok(releases.platforms[platform].some(r => r.version === '1.5.1'));
+});
 
 const single = ($, selector, label) => {
   const elements = $(selector);

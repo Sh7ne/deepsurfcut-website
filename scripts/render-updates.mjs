@@ -122,7 +122,7 @@ export function renderUpdates(data, language) {
     <meta property="og:url" content="${url}" />
     <meta property="og:locale" content="${t.locale}" />
     ${Object.values(locales).filter((value) => value.lang !== t.lang).map((value) => `<meta property="og:locale:alternate" content="${value.locale}" />`).join('\n    ')}
-    <meta property="og:image" content="https://deepsurf.app/assets/social-preview-20260917.jpg" />
+    <meta property="og:image" content="https://deepsurf.app/assets/social-preview-${language === 'zh' ? 'zh' : 'en'}-20261224.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="753" />
@@ -130,11 +130,11 @@ export function renderUpdates(data, language) {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(t.title)}" />
     <meta name="twitter:description" content="${escape(t.description)}" />
-    <meta name="twitter:image" content="https://deepsurf.app/assets/social-preview-20260917.jpg" />
+    <meta name="twitter:image" content="https://deepsurf.app/assets/social-preview-${language === 'zh' ? 'zh' : 'en'}-20261224.jpg" />
     <meta name="twitter:image:alt" content="${escape(t.imageAlt)}" />
     <link rel="icon" href="/assets/favicon-96.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180" />
-    <link rel="stylesheet" href="/home.css?v=20261113-color-scheme-1" />
+    <link rel="stylesheet" href="/home.css?v=20261224-ui-1" />
     <link rel="stylesheet" href="/legal.css?v=20260912-4" />
     <link rel="stylesheet" href="/updates.css?v=20261014-1" />
     <script src="/assets/icons-20261015.js" defer></script>

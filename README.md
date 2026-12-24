@@ -142,19 +142,13 @@ uses the displayed source frame's timestamp and also updates after paused seeks.
 The export plays inside the same Space Black iPhone Air bezel, with the entire
 9:16 picture visible and the original bezel's camera island retained.
 
-The September 12 asset refresh uses genuine captures from the maintained App Store
-screenshot project, optimized as versioned WebP files for the website:
-
-- iPhone: rider timeline, export settings, and completed export saved to Photos.
-- Mac: the existing full workspace, plus the real export panel.
-- iPad (archived, not displayed): a September 12 timeline-detail capture with a
-  selected ride. The homepage keeps the iPad support description without repeating
-  the timeline already visible in the Mac workspace. The HDR video preview is not used.
-
-The iPhone and Mac captures are from app version 0.13.0 (18); the new iPad detail
-is from 0.12.0 (17). The September 12 package reuses earlier iPhone and Mac captures.
-Original app UI remains in English on both language versions of the website.
-No controls, results, or translations are painted into the captures.
+The current app UI screenshots use the maintained 1.5.1 capture campaign.
+The homepage, surf-editing guide, Portrait Follow tutorial and social previews
+share versioned December 24 assets. Chinese pages use real Chinese UI; English
+and German pages use real English UI. The official Space Black iPhone Air bezel
+is retained. Screens are scaled proportionally and encoded for the web, with no
+painted controls or invented results. The actual saved-clip confirmation replaces
+the old Share/Open view. See [the media inventory](docs/ui-media.md).
 
 Lucide icons are distributed locally; their license is in `assets/lucide.LICENSE.txt`.
 
