@@ -7,8 +7,14 @@ Do not publish source, tests, private material, or local configuration into `dis
 
 - Prepare English, Simplified Chinese and German together from the first draft of
   every version, including incoming release-task handoffs and cumulative submission
-  notes. Translate and review German when only bilingual source copy is provided;
-  do not wait for a separate reminder. Preserve platform-specific facts.
+  notes. Translate missing German for a provisional draft without waiting for a
+  reminder. Once formal What's New exists, use the exact six localized texts from
+  the release task. Never retranslate them or approve a fingerprint from a draft.
+- Before writing store metadata and again after independent API read-back, run
+  the [private handoff checks](docs/release-cloud-sync.md#private-handoff-checks)
+  in a clean checkout of the current website `origin/main`. Reconcile any drift
+  before review submission. Use the final store text for scoped functional
+  approvals. Never commit the private inputs or infer availability from a pass.
 - Keep prerelease drafts private with empty release dates. The existing GitHub
   workflow synchronizes each independently verified public platform release in all
   three languages; do not create another local monitoring task. Website or store

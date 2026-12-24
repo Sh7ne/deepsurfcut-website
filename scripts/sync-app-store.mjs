@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import { updatePages } from './render-updates.mjs';
-import { isReviewedFunctionalLine } from './reviewed-functional-copy.mjs';
+import { functionalLineHash, isReviewedFunctionalLine } from './reviewed-functional-copy.mjs';
 
 const root = new URL('../', import.meta.url);
 const exec = promisify(execFile);
@@ -83,8 +83,8 @@ export function validateCopy(text, language, context = {}) {
   const commercialReview = `${source}: commercial claims require editorial review`;
   reject(/[$€£¥￥]|\b(?:price|pricing|free trial|trial period|USD|EUR|RMB|discount|rating)\b|价格|试用|折扣|kostenlos.*testen/i, commercialReview);
   for (const [index, line] of splitNotes(text).entries()) {
-    if (/\bsubscription\b|订阅|Abonnement/i.test(line)) {
-      assert.ok(isReviewedFunctionalLine(line, language, context), `${commercialReview} (note ${index + 1})`);
+    if (/\bsubscription\b|订阅|Abonnement/i.test(line) && !isReviewedFunctionalLine(line, language, context)) {
+      throw new Error(`${commercialReview} (note ${index + 1}, SHA-256 ${functionalLineHash(line)})`);
     }
   }
   reject(/\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*[x×]\s*(?:faster|speed)|\b(?:guaranteed|always perfect)\b|百分之|保证.*准确/i, 'unapproved performance or guarantee claim');
@@ -98,6 +98,21 @@ export function splitNotes(text) {
   return text.split(/\r?\n/).map((line) => line.trim().replace(/^(?:[•●▪*-]|\d+[.)])\s+/, '')).filter(Boolean);
 }
 
+// The private handoff and the public importer must validate the same paragraphs.
+// A draft has no release date and cannot be turned into a public release here.
+export function validateLocalizedNotes(version, platform, texts) {
+  assert.ok(typeof version === 'string' && versionPattern.test(version), 'invalid marketing version');
+  const lines = Object.fromEntries(languages.map((language) => {
+    validateCopy(texts[language], language, { version, platform });
+    return [language, splitNotes(texts[language])];
+  }));
+  assert.ok(languages.every((language) => lines[language].length === lines.en.length), `${version}: localized note structure differs; needs editorial review`);
+  if (lines.en.length) {
+    assert.ok(texts.en !== texts.zh && texts.en !== texts.de && texts.zh !== texts.de, `${version}: untranslated release notes`);
+  }
+  return lines.en.map((_, index) => Object.fromEntries(languages.map((language) => [language, lines[language][index]])));
+}
+
 export function makeRelease(version, histories, platform) {
   assert.match(version, versionPattern);
   const entries = Object.fromEntries(languages.map((language) => [language, histories[language].find((item) => item.version === version)]));
@@ -105,18 +120,10 @@ export function makeRelease(version, histories, platform) {
   const releasedAt = entries.en.releasedAt;
   assert.match(releasedAt, timestampPattern);
   assert.ok(languages.every((language) => entries[language].releasedAt === releasedAt), `${version}: localized release dates differ`);
-  const lines = Object.fromEntries(languages.map((language) => {
-    validateCopy(entries[language].text, language, { version, platform });
-    return [language, splitNotes(entries[language].text)];
-  }));
-  assert.ok(languages.every((language) => lines[language].length === lines.en.length), `${version}: localized note structure differs; needs editorial review`);
-  if (lines.en.length) {
-    assert.ok(entries.en.text !== entries.zh.text && entries.en.text !== entries.de.text && entries.zh.text !== entries.de.text, `${version}: untranslated release notes`);
-  }
   return {
     version, releasedAt,
     title: Object.fromEntries(languages.map((language) => [language, `${labels[language]} ${version}`])),
-    notes: lines.en.map((_, index) => Object.fromEntries(languages.map((language) => [language, lines[language][index]]))),
+    notes: validateLocalizedNotes(version, platform, Object.fromEntries(languages.map((language) => [language, entries[language].text]))),
   };
 }
 

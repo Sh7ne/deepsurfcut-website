@@ -19,7 +19,11 @@ const reviewed = {
   },
 };
 
+export function functionalLineHash(text) {
+  return createHash('sha256').update(text.trim()).digest('hex');
+}
+
 export function isReviewedFunctionalLine(text, language, { version, platform } = {}) {
   const expected = reviewed[version]?.[platform]?.[language];
-  return typeof expected === 'string' && createHash('sha256').update(text.trim()).digest('hex') === expected;
+  return typeof expected === 'string' && functionalLineHash(text) === expected;
 }

@@ -11,11 +11,13 @@ on:
     paths:
       - '.github/workflows/sync-app-store.yml'
       - 'scripts/sync-app-store.mjs'
+      - 'scripts/check-release-handoff.mjs'
       - 'scripts/reviewed-functional-copy.mjs'
       - 'scripts/commit-release-sync.mjs'
       - 'scripts/verify-release-deployment.mjs'
       - 'scripts/check-updates-browser.mjs'
       - 'tests/app-store-sync.test.mjs'
+      - 'tests/release-handoff.test.mjs'
       - 'package.json'
       - 'package-lock.json'
 
@@ -46,6 +48,9 @@ jobs:
         run: |
           node scripts/sync-app-store.mjs --apply > "$RUNNER_TEMP/release-sync.json"
           node --input-type=module -e 'import{readFileSync,appendFileSync}from"node:fs";const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/release-sync.json","utf8"));appendFileSync(process.env.GITHUB_OUTPUT,"changed="+r.changed+"\n");console.log(JSON.stringify(r));'
+      - name: Test release validation on code pushes without new store content
+        if: github.event_name == 'push' && steps.sync.outputs.changed == 'false'
+        run: node --test tests/app-store-sync.test.mjs tests/release-handoff.test.mjs tests/release-workflow.test.mjs
       - name: Validate source, generated pages and build
         if: steps.sync.outputs.changed == 'true'
         run: |

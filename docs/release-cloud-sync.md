@@ -35,6 +35,57 @@ The standard suite retains the pinned 1.4.0-and-earlier public histories while
 allowing genuine new versions. Importer tests use synthetic future releases;
 they do not publish fake releases into product data.
 
+## Private handoff checks
+
+Start with a private trilingual draft. A translation prepared from bilingual
+notes is provisional. Once the release task has reviewed the cumulative
+What's New for both platforms, use those **same six strings** for the outgoing
+metadata and the website handoff. A synopsis or a second translation can differ
+even when it describes the same feature.
+
+Use a clean website checkout at the latest fetched `origin/main` with
+`npm ci`. Keep all three inputs private. Pass absolute paths to the files.
+
+- `DRAFT` is the website's local `docs/release-drafts/<version>.json`. It has
+  `schemaVersion: 1`, `visibility: "local_only_not_for_publication"`, `version`,
+  `candidate.build` and `platforms.ios` and `platforms.macos`. Each platform has
+  `releasedAt: null` and `publicCopy` with the matching version and an ordered
+  `notes` array of objects with `en`, `zh` and `de` strings. Map the final
+  paragraphs with the importer's `splitNotes`. Preserve every word and punctuation
+  mark. Do not change the submission to match a provisional translation.
+- `PAYLOAD` contains the final reviewed request values. `READBACK` is a separate
+  projection of freshly fetched App Store Connect version localizations after
+  saving. Obtain version, build and platform from the verified resource
+  relationships. Do not copy the outgoing file to simulate a read-back.
+  Both files have string fields `version`, `build` and a `localizations` array.
+  Each row has `platform` (`IOS` or `MAC_OS`), `locale` (`en-US`, `zh-Hans` or
+  `de-DE`) and the complete `whatsNew` string. Select exactly these six rows.
+  Keep these projections in private release evidence, without credentials,
+  other metadata or review notes. Never pass raw copy on the command line.
+
+Run the first check before writing What's New. Run the second after saving.
+Fetch a fresh read-back and rerun verification immediately before each
+authorized review submission attempt, including retries.
+
+```sh
+npm run updates:preflight -- prepare "$DRAFT" "$PAYLOAD"
+npm run updates:preflight -- verify "$DRAFT" "$PAYLOAD" "$READBACK"
+```
+
+Both commands are local and read-only. A missing file, stale build, missing
+translation, mismatched paragraph or failed copy rule stops the handoff. Compare
+the actual sources, correct the affected input and repeat the checks after any
+edit. For a functional subscription reference, review the exact store paragraph
+and its translations. Only after approval, use the reported SHA-256 for that
+version, platform and language in `scripts/reviewed-functional-copy.mjs`. Land
+the policy on website main and rerun both checks there. Never accept the digest
+automatically. Prices, trials and other commercial claims remain blocked.
+
+Record both results and the website commit in private release evidence. Send
+the verified What's New to the website task without other submission details.
+The hosted workflow tests the validator with fixtures and imports only from the
+public store. It never reads these private files.
+
 ## Deploy and verification
 
 On a change, regenerate the three static update pages and their sitemap dates,
