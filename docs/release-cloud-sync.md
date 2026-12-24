@@ -44,7 +44,15 @@ metadata and the website handoff. A synopsis or a second translation can differ
 even when it describes the same feature.
 
 Use a clean website checkout at the latest fetched `origin/main` with
-`npm ci`. Keep all three inputs private. Pass absolute paths to the files.
+`npm ci`. Keep all inputs private. Pass absolute paths to the files.
+
+The DeepSurfCut app repository's `Tools/app_store_release.py` runs this
+website's `checkHandoff` directly. Use its `save` command for authorized
+What's New edits. It checks the draft and outgoing text before writing and
+verifies both platforms against fresh Apple reads after saving. For each
+authorized platform, `submit` fetches and verifies all six texts before
+creating a review, adding an item or submitting it. Every retry repeats
+the checks. A failed check stops further requests.
 
 - `DRAFT` is the website's local `docs/release-drafts/<version>.json`. It has
   `schemaVersion: 1`, `visibility: "local_only_not_for_publication"`, `version`,
@@ -53,19 +61,20 @@ Use a clean website checkout at the latest fetched `origin/main` with
   `notes` array of objects with `en`, `zh` and `de` strings. Map the final
   paragraphs with the importer's `splitNotes`. Preserve every word and punctuation
   mark. Do not change the submission to match a provisional translation.
-- `PAYLOAD` contains the final reviewed request values. `READBACK` is a separate
-  projection of freshly fetched App Store Connect version localizations after
-  saving. Obtain version, build and platform from the verified resource
-  relationships. Do not copy the outgoing file to simulate a read-back.
-  Both files have string fields `version`, `build` and a `localizations` array.
+- `PAYLOAD` contains the final reviewed request values. The app program
+  constructs `READBACK` in memory from App Store Connect version localizations,
+  platforms and linked builds. It accepts no caller-provided read-back.
+  Both objects have string fields `version`, `build` and a `localizations` array.
   Each row has `platform` (`IOS` or `MAC_OS`), `locale` (`en-US`, `zh-Hans` or
   `de-DE`) and the complete `whatsNew` string. Select exactly these six rows.
-  Keep these projections in private release evidence, without credentials,
-  other metadata or review notes. Never pass raw copy on the command line.
+  Keep the payload and any diagnostic files in private release evidence,
+  without credentials, other metadata or review notes. Never pass raw copy
+  on the command line.
 
-Run the first check before writing What's New. Run the second after saving.
-Fetch a fresh read-back and rerun verification immediately before each
-authorized review submission attempt, including retries.
+For optional diagnostics, the following standalone commands use the same
+validator. Supply an independent, fresh API projection file for `READBACK`
+when diagnosing a saved value. These results cannot authorize a write or
+replace the release program's checks.
 
 ```sh
 npm run updates:preflight -- prepare "$DRAFT" "$PAYLOAD"
